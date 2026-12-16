@@ -6,9 +6,7 @@ import { supabase } from '../../lib/supabase';
 const NAV_ITEMS = [
   { label: 'Home', to: '/' },
   { label: 'About Us', to: '/about' },
-  { label: 'Courses', to: '/courses' },
-  { label: 'Batches', to: '/batches' },
-  { label: 'Pricing', to: '/pricing' },
+  { label: 'Courses', to: '/courses' },  { label: 'Pricing', to: '/pricing' },
   { label: 'Contact Us', to: '/contact' },
 ];
 

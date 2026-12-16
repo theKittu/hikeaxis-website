@@ -107,10 +107,7 @@ export default function Footer({ settings }) {
                 </Link>
               </li>
               <li>
-                <Link to="/batches" className="hover:text-white">
-                  Upcoming Batches
-                </Link>
-              </li>
+                              </li>
               <li>
                 <Link to="/pricing" className="hover:text-white">
                   Pricing
