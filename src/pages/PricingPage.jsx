@@ -144,24 +144,24 @@ export default function PricingPage({ onOpenDemoModal }) {
       />
 
       {/* 3 Training Mode Tier Cards */}
-      <section className="bg-white py-14">
+      <section className="bg-white py-10 sm:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {MODE_CARDS.map((card) => {
               const Icon = card.icon;
               return (
                 <div
                   key={card.key}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-brand-surface/50 p-6 shadow-card"
+                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-brand-surface/50 p-5 sm:p-6 shadow-card"
                 >
                   <div>
-                    <div className="flex items-center justify-between">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-light text-brand-primary">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-light text-brand-primary">
                         <Icon className="h-5 w-5" />
                       </span>
                       <Badge variant="blue">{card.tag}</Badge>
                     </div>
-                    <h2 className="mt-4 text-xl font-bold text-brand-navy">{card.title}</h2>
+                    <h2 className="mt-4 text-lg sm:text-xl font-bold text-brand-navy">{card.title}</h2>
                     <p className="mt-2 text-sm leading-relaxed text-brand-muted">
                       {card.description}
                     </p>
@@ -181,8 +181,8 @@ export default function PricingPage({ onOpenDemoModal }) {
         </div>
       </section>
 
-      {/* Dynamic Course Pricing Matrix with Icons */}
-      <section className="border-t border-slate-200 bg-brand-surface py-16">
+      {/* Dynamic Course Pricing Comparison (Responsive Mobile/Tablet Cards + Desktop Matrix) */}
+      <section className="border-t border-slate-200 bg-brand-surface py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             eyebrow="Course-Wise Fee Comparison"
@@ -199,114 +199,225 @@ export default function PricingPage({ onOpenDemoModal }) {
           {loading ? (
             <div className="h-64 animate-pulse rounded-2xl border border-slate-200 bg-white" />
           ) : courses.length > 0 ? (
-            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-card">
-              <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                <thead className="bg-brand-primary text-xs font-semibold uppercase tracking-wider text-white">
-                  <tr>
-                    <th className="px-5 py-4">Course &amp; Tech Stack</th>
-                    <th className="px-5 py-4">Duration</th>
-                    {MODE_ORDER.map((m) => (
-                      <th key={m} className="px-5 py-4">
-                        {TRAINING_MODE_LABELS[m].replace(' Training', '')}
-                      </th>
-                    ))}
-                    <th className="px-5 py-4 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200 bg-white">
-                  {courses.map((course) => {
-                    const tools = Array.isArray(course.tools_technologies)
-                      ? course.tools_technologies
-                      : [];
-                    const primaryIconName = getCoursePrimaryIconName(course);
+            <>
+              {/* Mobile & Tablet Card Stack (below 1024px) */}
+              <div className="grid gap-4 sm:grid-cols-2 lg:hidden">
+                {courses.map((course) => {
+                  const tools = Array.isArray(course.tools_technologies)
+                    ? course.tools_technologies
+                    : [];
+                  const primaryIconName = getCoursePrimaryIconName(course);
 
-                    return (
-                      <tr key={course.id} className="transition-colors hover:bg-brand-surface/70">
-                        <td className="px-5 py-4">
-                          <div className="flex items-start gap-3">
-                            <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-brand-surface shadow-2xs">
-                              <TechIcon name={primaryIconName} className="h-5 w-5" />
-                            </span>
-                            <div>
-                              <Link
-                                to={`/courses/${course.slug}`}
-                                className="font-bold text-brand-navy hover:text-brand-primary"
-                              >
-                                {course.title}
-                              </Link>
-                              <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-brand-muted">
-                                <span>{course.level}</span>
-                                {course.category?.name && (
-                                  <>
-                                    <span>|</span>
-                                    <span className="font-medium text-brand-secondary">
-                                      {course.category.name}
-                                    </span>
-                                  </>
-                                )}
-                              </div>
-                              {tools.length > 0 && (
-                                <div className="mt-2 flex flex-wrap gap-1.5">
-                                  {tools.slice(0, 4).map((t) => (
-                                    <TechBadge key={t} name={t} />
-                                  ))}
-                                </div>
+                  return (
+                    <div
+                      key={course.id}
+                      className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-card"
+                    >
+                      <div>
+                        <div className="flex items-start gap-3">
+                          <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-brand-surface shadow-2xs">
+                            <TechIcon name={primaryIconName} className="h-5 w-5" />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <Link
+                              to={`/courses/${course.slug}`}
+                              className="block text-base font-bold leading-snug text-brand-navy hover:text-brand-primary"
+                            >
+                              {course.title}
+                            </Link>
+                            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-brand-muted">
+                              <span>{course.level}</span>
+                              {course.category?.name && (
+                                <>
+                                  <span>•</span>
+                                  <span className="font-medium text-brand-secondary">
+                                    {course.category.name}
+                                  </span>
+                                </>
                               )}
+                              <span>•</span>
+                              <span className="inline-flex items-center gap-1">
+                                <Clock className="h-3 w-3 text-amber-600" />
+                                {course.duration_label}
+                              </span>
                             </div>
                           </div>
-                        </td>
+                        </div>
 
-                        <td className="px-5 py-4 text-xs font-medium text-brand-muted whitespace-nowrap">
-                          <span className="inline-flex items-center gap-1.5">
-                            <Clock className="h-3.5 w-3.5 text-amber-600" />
-                            {course.duration_label}
-                          </span>
-                        </td>
+                        {tools.length > 0 && (
+                          <div className="mt-3 flex flex-wrap gap-1.5">
+                            {tools.slice(0, 4).map((t) => (
+                              <TechBadge key={t} name={t} />
+                            ))}
+                          </div>
+                        )}
 
-                        {MODE_ORDER.map((mode) => {
-                          const raw = (course.pricing || []).find(
-                            (p) => p.training_mode === mode && p.is_active && p.show_price
-                          );
-                          const calc = raw ? calculateEffectivePrice(raw) : null;
+                        <div className="mt-4 space-y-2 border-t border-slate-100 pt-3.5">
+                          {MODE_ORDER.map((mode) => {
+                            const raw = (course.pricing || []).find(
+                              (p) => p.training_mode === mode && p.is_active && p.show_price
+                            );
+                            const calc = raw ? calculateEffectivePrice(raw) : null;
 
-                          return (
-                            <td key={mode} className="px-5 py-4 align-middle whitespace-nowrap">
-                              {calc ? (
-                                <div>
-                                  <span className="block font-extrabold text-brand-primary">
-                                    {formatINR(calc.effectivePrice)}
-                                  </span>
-                                  {calc.isDiscountActive && (
-                                    <div className="mt-0.5 flex items-center gap-1.5">
-                                      <span className="text-xs text-brand-muted line-through">
-                                        {formatINR(calc.originalPrice)}
+                            return (
+                              <div
+                                key={mode}
+                                className="flex items-center justify-between rounded-xl bg-brand-surface px-3.5 py-2.5 text-xs"
+                              >
+                                <span className="font-semibold text-brand-navy">
+                                  {TRAINING_MODE_LABELS[mode].replace(' Training', '')}
+                                </span>
+                                {calc ? (
+                                  <div className="text-right">
+                                    <span className="font-extrabold text-brand-primary">
+                                      {formatINR(calc.effectivePrice)}
+                                    </span>
+                                    {calc.isDiscountActive && (
+                                      <div className="flex items-center justify-end gap-1">
+                                        <span className="text-[11px] text-brand-muted line-through">
+                                          {formatINR(calc.originalPrice)}
+                                        </span>
+                                        <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">
+                                          {calc.discountPercentage}% OFF
+                                        </span>
+                                      </div>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <span className="text-slate-400">On Request</span>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="mt-4">
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          to={`/courses/${course.slug}`}
+                          className="w-full justify-center"
+                        >
+                          Select Mode &amp; Enroll
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Comparison Table (1024px and up) */}
+              <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-card lg:block">
+                <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
+                  <thead className="bg-brand-primary text-xs font-semibold uppercase tracking-wider text-white">
+                    <tr>
+                      <th className="px-5 py-4">Course &amp; Tech Stack</th>
+                      <th className="px-5 py-4">Duration</th>
+                      {MODE_ORDER.map((m) => (
+                        <th key={m} className="px-5 py-4">
+                          {TRAINING_MODE_LABELS[m].replace(' Training', '')}
+                        </th>
+                      ))}
+                      <th className="px-5 py-4 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200 bg-white">
+                    {courses.map((course) => {
+                      const tools = Array.isArray(course.tools_technologies)
+                        ? course.tools_technologies
+                        : [];
+                      const primaryIconName = getCoursePrimaryIconName(course);
+
+                      return (
+                        <tr key={course.id} className="transition-colors hover:bg-brand-surface/70">
+                          <td className="px-5 py-4">
+                            <div className="flex items-start gap-3">
+                              <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-brand-surface shadow-2xs">
+                                <TechIcon name={primaryIconName} className="h-5 w-5" />
+                              </span>
+                              <div>
+                                <Link
+                                  to={`/courses/${course.slug}`}
+                                  className="font-bold text-brand-navy hover:text-brand-primary"
+                                >
+                                  {course.title}
+                                </Link>
+                                <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-brand-muted">
+                                  <span>{course.level}</span>
+                                  {course.category?.name && (
+                                    <>
+                                      <span>|</span>
+                                      <span className="font-medium text-brand-secondary">
+                                        {course.category.name}
                                       </span>
-                                      <span className="inline-flex items-center gap-0.5 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">
-                                        <Tag className="h-2.5 w-2.5" />
-                                        {calc.discountPercentage}% OFF
-                                      </span>
-                                    </div>
+                                    </>
                                   )}
                                 </div>
-                              ) : (
-                                <span className="text-xs text-slate-400">On Request</span>
-                              )}
-                            </td>
-                          );
-                        })}
+                                {tools.length > 0 && (
+                                  <div className="mt-2 flex flex-wrap gap-1.5">
+                                    {tools.slice(0, 4).map((t) => (
+                                      <TechBadge key={t} name={t} />
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </td>
 
-                        <td className="px-5 py-4 text-right whitespace-nowrap">
-                          <Button variant="outline" size="sm" to={`/courses/${course.slug}`}>
-                            Select Mode
-                            <ArrowRight className="h-3.5 w-3.5" />
-                          </Button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                          <td className="px-5 py-4 text-xs font-medium text-brand-muted whitespace-nowrap">
+                            <span className="inline-flex items-center gap-1.5">
+                              <Clock className="h-3.5 w-3.5 text-amber-600" />
+                              {course.duration_label}
+                            </span>
+                          </td>
+
+                          {MODE_ORDER.map((mode) => {
+                            const raw = (course.pricing || []).find(
+                              (p) => p.training_mode === mode && p.is_active && p.show_price
+                            );
+                            const calc = raw ? calculateEffectivePrice(raw) : null;
+
+                            return (
+                              <td key={mode} className="px-5 py-4 align-middle whitespace-nowrap">
+                                {calc ? (
+                                  <div>
+                                    <span className="block font-extrabold text-brand-primary">
+                                      {formatINR(calc.effectivePrice)}
+                                    </span>
+                                    {calc.isDiscountActive && (
+                                      <div className="mt-0.5 flex items-center gap-1.5">
+                                        <span className="text-xs text-brand-muted line-through">
+                                          {formatINR(calc.originalPrice)}
+                                        </span>
+                                        <span className="inline-flex items-center gap-0.5 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">
+                                          <Tag className="h-2.5 w-2.5" />
+                                          {calc.discountPercentage}% OFF
+                                        </span>
+                                      </div>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <span className="text-xs text-slate-400">On Request</span>
+                                )}
+                              </td>
+                            );
+                          })}
+
+                          <td className="px-5 py-4 text-right whitespace-nowrap">
+                            <Button variant="outline" size="sm" to={`/courses/${course.slug}`}>
+                              Select Mode
+                              <ArrowRight className="h-3.5 w-3.5" />
+                            </Button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
           ) : (
             <EmptyState
               icon={Layers}

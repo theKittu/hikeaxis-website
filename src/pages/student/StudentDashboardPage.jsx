@@ -976,7 +976,7 @@ export default function StudentDashboardPage() {
           )}
 
           {/* Main Workspace */}
-          <main className="flex-1 p-4 sm:p-6">
+          <main className="ha-portal-main flex-1 p-4 sm:p-6">
             {/* Clickable 6 Summary Cards */}
             <div className="grid gap-3.5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
               {[
@@ -1487,14 +1487,14 @@ export default function StudentDashboardPage() {
 
                   {calendarView === 'month' ? (
                     <>
-                      <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase text-[#667085]">
+                      <div className="ha-cal-grid mt-4 gap-1 text-center text-[11px] font-bold uppercase text-[#667085]">
                         {WEEKDAYS.map((w) => (
                           <div key={w} className="py-1">
                             {w}
                           </div>
                         ))}
                       </div>
-                      <div className="mt-1 grid grid-cols-7 gap-1.5">
+                      <div className="ha-cal-grid mt-1 gap-1.5">
                         {calendarGridDays.map((cell, idx) => {
                           if (!cell) return <div key={'e-' + idx} className="h-24 rounded-lg bg-[#F5F7FA]" />;
                           const evts = calendarEventsByDate[cell.dateStr] || [];
@@ -2070,7 +2070,7 @@ export default function StudentDashboardPage() {
                     {attendanceRecords.length} Recorded Sessions
                   </span>
                 </div>
-                <div className="mt-4 overflow-x-auto">
+                <div className="ha-table-wrap mt-4">
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="border-b border-[#E2E8F0] text-[11px] font-bold uppercase text-[#667085]">

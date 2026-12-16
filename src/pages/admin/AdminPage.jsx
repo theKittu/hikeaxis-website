@@ -874,7 +874,7 @@ export default function AdminPage() {
           )}
 
           {/* Main Workspace Body */}
-          <main className="flex-1 p-4 sm:p-6">
+          <main className="ha-portal-main flex-1 p-4 sm:p-6">
             {/* Clickable Top Summary Cards */}
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <button
@@ -1175,7 +1175,7 @@ export default function AdminPage() {
                   </select>
                 </div>
 
-                <div className="mt-4 overflow-x-auto">
+                <div className="ha-table-wrap mt-4">
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="border-b border-[#E2E8F0] text-[11px] font-bold uppercase text-[#667085]">
@@ -1563,7 +1563,7 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                <div className="mt-4 overflow-x-auto">
+                <div className="ha-table-wrap mt-4">
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="border-b border-[#E2E8F0] text-[11px] font-bold uppercase text-[#667085]">
@@ -1740,7 +1740,7 @@ export default function AdminPage() {
                     </div>
                   </div>
 
-                  <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase text-[#667085]">
+                  <div className="ha-cal-grid mt-4 gap-1 text-center text-[11px] font-bold uppercase text-[#667085]">
                     {WEEKDAYS.map((w) => (
                       <div key={w} className="py-1.5">
                         {w}
@@ -1748,7 +1748,7 @@ export default function AdminPage() {
                     ))}
                   </div>
 
-                  <div className="mt-1 grid grid-cols-7 gap-1.5">
+                  <div className="ha-cal-grid mt-1 gap-1.5">
                     {calendarGridDays.map((cell, idx) => {
                       if (!cell) {
                         return <div key={'empty-' + idx} className="h-24 rounded-lg bg-[#F5F7FA]/70" />;

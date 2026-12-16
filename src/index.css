@@ -13,3 +13,148 @@
     background-color: #FFFFFF;
   }
 }
+
+/* === HIKEAXIS MULTI-DEVICE MEDIA QUERIES START === */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.ha-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ha-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+/* Mobile phones (up to 639px, including 375px viewports) */
+@media (max-width: 639px) {
+  .ha-portal-main {
+    padding: 0.75rem !important;
+  }
+
+  .ha-cal-grid {
+    gap: 0.25rem !important;
+  }
+
+  .ha-cal-cell {
+    min-height: 64px !important;
+    height: auto !important;
+    padding: 0.35rem !important;
+  }
+
+  .ha-cal-cell span {
+    font-size: 0.6875rem !important;
+  }
+
+  .ha-cal-chip {
+    display: none;
+  }
+
+  .ha-cal-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background-color: #2875C7;
+  }
+
+  .ha-table-wrap table {
+    min-width: 560px;
+  }
+
+  .ha-drawer-panel {
+    max-width: 100vw !important;
+    width: 100% !important;
+  }
+}
+
+/* Tablets (640px to 1023px, portrait & landscape tablets) */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .ha-portal-main {
+    padding: 1.25rem !important;
+  }
+
+  .ha-cal-cell {
+    min-height: 84px !important;
+    height: auto !important;
+    padding: 0.5rem !important;
+  }
+
+  .ha-cal-dot {
+    display: none;
+  }
+
+  .ha-table-wrap table {
+    min-width: 640px;
+  }
+}
+
+/* Small laptops & standard desktops (1024px to 1365px) */
+@media (min-width: 1024px) and (max-width: 1365px) {
+  .ha-portal-main {
+    padding: 1.35rem !important;
+  }
+
+  .ha-cal-cell {
+    min-height: 92px !important;
+  }
+
+  .ha-cal-dot {
+    display: none;
+  }
+}
+
+/* Wide desktop & external monitors (1366px and above) */
+@media (min-width: 1366px) {
+  .ha-portal-main {
+    padding: 1.75rem !important;
+  }
+
+  .ha-cal-cell {
+    min-height: 104px !important;
+  }
+
+  .ha-cal-dot {
+    display: none;
+  }
+}
+
+/* Touch / coarse pointer devices */
+@media (hover: none) and (pointer: coarse) {
+  button,
+  a,
+  select,
+  input[type="date"],
+  input[type="time"] {
+    min-height: 36px;
+  }
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+/* === HIKEAXIS MULTI-DEVICE MEDIA QUERIES END === */
+
+/* === HIKEAXIS MOBILE FLOATING WIDGET OFFSET === */
+@media (max-width: 1023px) {
+  body {
+    padding-bottom: 4.5rem;
+  }
+
+  .fixed.bottom-4.right-4 {
+    bottom: 4.75rem !important;
+  }
+}
