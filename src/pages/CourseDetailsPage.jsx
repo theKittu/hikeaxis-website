@@ -161,7 +161,9 @@ export default function CourseDetailsPage({ onOpenDemoModal }) {
         setOpenModuleId(sortedModules[0].id);
       }
       const visibleBatches = (batchRes.data || []).filter(
-        (b) => b.is_published !== false && (!b.status || ['upcoming', 'ongoing', 'active'].includes(String(b.status).toLowerCase()))
+        (b) =>
+          b.is_published !== false &&
+          (!b.status || ['upcoming', 'ongoing', 'active'].includes(String(b.status).toLowerCase()))
       );
       setBatches(visibleBatches);
       setFaqs(faqRes.data || []);
@@ -232,6 +234,18 @@ export default function CourseDetailsPage({ onOpenDemoModal }) {
   const tools = toArray(course.tools_technologies);
   const projects = toArray(course.practical_projects);
 
+  const syllabusPdfUrl = course.syllabus_pdf_url || publicPdf?.file_url || '';
+  const activePdfDoc =
+    publicPdf ||
+    (syllabusPdfUrl
+      ? {
+          id: `course-syllabus-${course.id}`,
+          title: `${course.title} — Syllabus PDF`,
+          file_url: syllabusPdfUrl,
+          allow_download: false,
+        }
+      : null);
+
   const enrollHref = selectedBatchId
     ? `/enroll?course=${course.slug}&mode=${selectedMode}&batch=${selectedBatchId}`
     : `/enroll?course=${course.slug}&mode=${selectedMode}`;
@@ -242,10 +256,7 @@ export default function CourseDetailsPage({ onOpenDemoModal }) {
         eyebrow={course.category?.name || 'IT Training Program'}
         title={course.title}
         description={course.short_description}
-        breadcrumbs={[
-          { label: 'Courses', to: '/courses' },
-          { label: course.title },
-        ]}
+        breadcrumbs={[{ label: 'Courses', to: '/courses' }, { label: course.title }]}
       />
 
       <section className="bg-white py-12">
@@ -281,18 +292,20 @@ export default function CourseDetailsPage({ onOpenDemoModal }) {
                     <span className="block text-xs text-brand-muted">Training Modes</span>
                     <span className="text-sm font-bold text-brand-navy">
                       {pricingTiers.length > 0
-                        ? pricingTiers.map((t) => TRAINING_MODE_SHORT_LABELS[t.trainingMode]).join(', ')
+                        ? pricingTiers
+                            .map((t) => TRAINING_MODE_SHORT_LABELS[t.trainingMode])
+                            .join(', ')
                         : 'One-to-One & Group'}
                     </span>
                   </div>
                 </div>
               </div>
 
-              {course.detailed_overview && (
+              {(course.full_description || course.detailed_overview) && (
                 <div>
                   <h2 className="text-xl font-bold text-brand-navy">Course Overview</h2>
                   <div className="mt-3 whitespace-pre-line text-sm leading-relaxed text-brand-muted sm:text-base">
-                    {course.detailed_overview}
+                    {course.full_description || course.detailed_overview}
                   </div>
                 </div>
               )}
@@ -346,7 +359,20 @@ export default function CourseDetailsPage({ onOpenDemoModal }) {
               )}
 
               <div>
-                <h2 className="text-xl font-bold text-brand-navy">Course Modules &amp; Syllabus</h2>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-xl font-bold text-brand-navy">Course Modules &amp; Syllabus</h2>
+                  {syllabusPdfUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setPdfModalOpen(true)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-brand-primary/30 bg-brand-light/60 px-3 py-1.5 text-xs font-bold text-brand-navy hover:bg-brand-light"
+                    >
+                      <FileText className="h-3.5 w-3.5 text-brand-primary" />
+                      <span>View Syllabus PDF</span>
+                    </button>
+                  )}
+                </div>
+
                 {modules.length > 0 ? (
                   <div className="mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white shadow-card">
                     {modules.map((mod, index) => {
@@ -414,6 +440,24 @@ export default function CourseDetailsPage({ onOpenDemoModal }) {
                         </div>
                       );
                     })}
+                  </div>
+                ) : syllabusPdfUrl ? (
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-brand-surface p-5">
+                    <div className="flex items-start gap-3">
+                      <FileText className="mt-0.5 h-5 w-5 shrink-0 text-brand-primary" />
+                      <div>
+                        <h3 className="text-sm font-bold text-brand-navy">
+                          Syllabus PDF Available
+                        </h3>
+                        <p className="mt-1 text-xs text-brand-muted">
+                          Open the uploaded course syllabus or book a free demo to walk through the modules.
+                        </p>
+                      </div>
+                    </div>
+                    <Button variant="outline" size="sm" onClick={() => setPdfModalOpen(true)}>
+                      <Eye className="h-3.5 w-3.5" />
+                      View Full PDF
+                    </Button>
                   </div>
                 ) : (
                   <div className="mt-4">
@@ -538,7 +582,9 @@ export default function CourseDetailsPage({ onOpenDemoModal }) {
                                 {b.batch_name || b.batch_code}
                               </td>
                               <td className="px-4 py-3 text-brand-muted">
-                                {TRAINING_MODE_SHORT_LABELS[b.training_mode] || b.training_mode || 'Group'}
+                                {TRAINING_MODE_SHORT_LABELS[b.training_mode] ||
+                                  b.training_mode ||
+                                  'Group'}
                               </td>
                               <td className="px-4 py-3 text-brand-navy">{b.start_date}</td>
                               <td className="px-4 py-3 text-brand-muted">{scheduleLabel}</td>
@@ -667,27 +713,17 @@ export default function CourseDetailsPage({ onOpenDemoModal }) {
                 )}
 
                 <div className="space-y-2.5">
-                  <Button
-                    variant="primary"
-                    size="lg"
-                    to={enrollHref}
-                    className="w-full"
-                  >
+                  <Button variant="primary" size="lg" to={enrollHref} className="w-full">
                     Enroll Now
                     <ArrowRight className="h-4 w-4" />
                   </Button>
 
-                  <Button
-                    variant="outline"
-                    size="md"
-                    onClick={onOpenDemoModal}
-                    className="w-full"
-                  >
+                  <Button variant="outline" size="md" onClick={onOpenDemoModal} className="w-full">
                     <CalendarCheck className="h-4 w-4" />
                     Book Free Demo
                   </Button>
 
-                  {publicPdf && (
+                  {activePdfDoc && (
                     <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
                       <Button
                         variant="ghost"
@@ -699,9 +735,9 @@ export default function CourseDetailsPage({ onOpenDemoModal }) {
                         View Full PDF
                       </Button>
 
-                      {publicPdf.allow_download && publicPdf.file_url ? (
+                      {activePdfDoc.allow_download && activePdfDoc.file_url ? (
                         <a
-                          href={publicPdf.file_url}
+                          href={activePdfDoc.file_url}
                           download
                           target="_blank"
                           rel="noopener noreferrer"
@@ -744,7 +780,7 @@ export default function CourseDetailsPage({ onOpenDemoModal }) {
       <PublicPdfModal
         isOpen={pdfModalOpen}
         onClose={() => setPdfModalOpen(false)}
-        documentItem={publicPdf}
+        documentItem={activePdfDoc}
       />
     </>
   );

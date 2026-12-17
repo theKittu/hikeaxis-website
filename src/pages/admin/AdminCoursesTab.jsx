@@ -14,6 +14,9 @@ import {
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 
+const SYLLABUS_BUCKET = 'course-catalogs';
+const COVER_BUCKET = 'course-images';
+
 const EMPTY_FORM = {
   id: null,
   title: '',
@@ -25,6 +28,7 @@ const EMPTY_FORM = {
   full_description: '',
   image_url: '',
   syllabus_pdf_url: '',
+  syllabus_pdf_name: '',
   tools_technologies: '',
   skills_learned: '',
   learning_objectives: '',
@@ -67,6 +71,16 @@ function linesToArray(str) {
     .filter(Boolean);
 }
 
+function extractFileNameFromUrl(url) {
+  if (!url) return '';
+  try {
+    const clean = url.split('?')[0];
+    return decodeURIComponent(clean.split('/').pop() || '');
+  } catch {
+    return 'syllabus.pdf';
+  }
+}
+
 export default function AdminCoursesTab({
   courses: propCourses,
   categories: propCategories,
@@ -84,13 +98,19 @@ export default function AdminCoursesTab({
   const [uploadingPdf, setUploadingPdf] = useState(false);
   const [banner, setBanner] = useState({ type: '', text: '' });
   const titleInputRef = useRef(null);
+  const pdfInputRef = useRef(null);
+  const imgInputRef = useRef(null);
 
   useEffect(() => {
-    if (Array.isArray(propCourses)) setCourses(propCourses);
-  }, [propCourses]);
+    if (Array.isArray(propCourses) && !modalOpen) {
+      setCourses(propCourses);
+    }
+  }, [propCourses, modalOpen]);
 
   useEffect(() => {
-    if (Array.isArray(propCategories)) setCategories(propCategories);
+    if (Array.isArray(propCategories)) {
+      setCategories(propCategories);
+    }
   }, [propCategories]);
 
   async function loadLocalData() {
@@ -125,6 +145,7 @@ export default function AdminCoursesTab({
 
   function openEditCourseModal(course) {
     setBanner({ type: '', text: '' });
+    const existingPdfUrl = course.syllabus_pdf_url || '';
     setForm({
       id: course.id,
       title: course.title || '',
@@ -135,7 +156,8 @@ export default function AdminCoursesTab({
       short_description: course.short_description || '',
       full_description: course.full_description || '',
       image_url: course.image_url || '',
-      syllabus_pdf_url: course.syllabus_pdf_url || '',
+      syllabus_pdf_url: existingPdfUrl,
+      syllabus_pdf_name: extractFileNameFromUrl(existingPdfUrl),
       tools_technologies: arrayToCsv(course.tools_technologies),
       skills_learned: arrayToCsv(course.skills_learned),
       learning_objectives: arrayToLines(course.learning_objectives),
@@ -149,34 +171,52 @@ export default function AdminCoursesTab({
     setTimeout(() => titleInputRef.current?.focus(), 60);
   }
 
-  async function handleFileUpload(file, folder) {
+  async function uploadToBucket(bucketName, file, folder) {
     if (!file || !supabase) return null;
-    const ext = file.name.split('.').pop();
+    const rawExt = (file.name.split('.').pop() || '').toLowerCase();
+    const safeExt = rawExt || (folder === 'syllabi' ? 'pdf' : 'webp');
     const safeSlug = slugify(form.slug || form.title || 'course');
-    const filePath = `${folder}/${safeSlug}-${Date.now()}.${ext}`;
+    const filePath = `${folder}/${safeSlug}-${Date.now()}.${safeExt}`;
 
     const { error: uploadErr } = await supabase.storage
-      .from('course-assets')
-      .upload(filePath, file, { upsert: true });
+      .from(bucketName)
+      .upload(filePath, file, {
+        cacheControl: '3600',
+        contentType: file.type || (folder === 'syllabi' ? 'application/pdf' : undefined),
+        upsert: true,
+      });
 
     if (uploadErr) {
       throw uploadErr;
     }
 
-    const { data: pub } = supabase.storage.from('course-assets').getPublicUrl(filePath);
-    return pub?.publicUrl || null;
+    const { data: pub } = supabase.storage.from(bucketName).getPublicUrl(filePath);
+    if (!pub?.publicUrl) {
+      throw new Error('Uploaded file but could not generate public URL.');
+    }
+    return pub.publicUrl;
   }
 
   async function onCoverImageChange(e) {
     const file = e.target.files?.[0];
+    if (imgInputRef.current) imgInputRef.current.value = '';
     if (!file) return;
+
     setUploadingImage(true);
     setBanner({ type: '', text: '' });
     try {
-      const url = await handleFileUpload(file, 'covers');
+      let url = null;
+      try {
+        url = await uploadToBucket(COVER_BUCKET, file, 'covers');
+      } catch {
+        url = await uploadToBucket(SYLLABUS_BUCKET, file, 'covers');
+      }
       if (url) {
-        setForm((p) => ({ ...p, image_url: url }));
-        setBanner({ type: 'success', text: 'Cover image uploaded. Click Save Changes to apply.' });
+        setForm((prev) => ({ ...prev, image_url: url }));
+        setBanner({
+          type: 'success',
+          text: `Cover image "${file.name}" attached. Click Save Course Changes to apply.`,
+        });
       }
     } catch (err) {
       setBanner({ type: 'error', text: err?.message || 'Cover image upload failed.' });
@@ -187,14 +227,35 @@ export default function AdminCoursesTab({
 
   async function onSyllabusPdfChange(e) {
     const file = e.target.files?.[0];
+    if (pdfInputRef.current) pdfInputRef.current.value = '';
     if (!file) return;
+
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    if (!isPdf) {
+      setBanner({ type: 'error', text: 'Please select a valid PDF (.pdf) file.' });
+      return;
+    }
+
+    const maxBytes = 25 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      setBanner({ type: 'error', text: 'PDF file must be 25 MB or smaller.' });
+      return;
+    }
+
     setUploadingPdf(true);
     setBanner({ type: '', text: '' });
     try {
-      const url = await handleFileUpload(file, 'syllabi');
+      const url = await uploadToBucket(SYLLABUS_BUCKET, file, 'syllabi');
       if (url) {
-        setForm((p) => ({ ...p, syllabus_pdf_url: url }));
-        setBanner({ type: 'success', text: 'Syllabus PDF uploaded. Click Save Changes to apply.' });
+        setForm((prev) => ({
+          ...prev,
+          syllabus_pdf_url: url,
+          syllabus_pdf_name: file.name,
+        }));
+        setBanner({
+          type: 'success',
+          text: `Attached "${file.name}". Click Save Course Changes to apply.`,
+        });
       }
     } catch (err) {
       setBanner({ type: 'error', text: err?.message || 'PDF upload failed.' });
@@ -206,6 +267,11 @@ export default function AdminCoursesTab({
   async function handleSaveCourse(e) {
     e.preventDefault();
     if (!supabase || !form.title.trim()) return;
+    if (uploadingPdf || uploadingImage) {
+      setBanner({ type: 'error', text: 'Please wait for the current upload to finish.' });
+      return;
+    }
+
     setSaving(true);
     setBanner({ type: '', text: '' });
 
@@ -238,12 +304,12 @@ export default function AdminCoursesTab({
         if (error) throw error;
       }
 
+      setModalOpen(false);
       await loadLocalData();
       if (typeof onRefresh === 'function') await onRefresh();
       if (typeof fetchCourses === 'function') await fetchCourses();
       if (typeof onCourseSaved === 'function') await onCourseSaved();
 
-      setModalOpen(false);
       setBanner({
         type: 'success',
         text: form.id
@@ -291,7 +357,7 @@ export default function AdminCoursesTab({
           className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-xs hover:bg-blue-700"
         >
           <Plus className="h-4 w-4" />
-          <span>+ Add New Course</span>
+          <span>Add New Course</span>
         </button>
       </div>
 
@@ -342,7 +408,7 @@ export default function AdminCoursesTab({
                       {course.image_url ? 'Cover Image' : 'Default Icon'}
                     </span>
                     <a
-                      href={`/catalog/${course.slug}`}
+                      href={course.syllabus_pdf_url || `/catalog/${course.slug}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900 hover:bg-amber-100"
@@ -528,7 +594,7 @@ export default function AdminCoursesTab({
                     <span>Course Cover Image</span>
                   </label>
                   <input
-                    type="url"
+                    type="text"
                     placeholder="https://... or upload below"
                     value={form.image_url}
                     onChange={(e) => setForm((p) => ({ ...p, image_url: e.target.value }))}
@@ -542,6 +608,7 @@ export default function AdminCoursesTab({
                     )}
                     <span>{uploadingImage ? 'Uploading...' : 'Upload Cover Image'}</span>
                     <input
+                      ref={imgInputRef}
                       type="file"
                       accept="image/*"
                       onChange={onCoverImageChange}
@@ -556,10 +623,16 @@ export default function AdminCoursesTab({
                     <span>Course Syllabus PDF (View-Only)</span>
                   </label>
                   <input
-                    type="url"
+                    type="text"
                     placeholder="Auto-generated if left blank, or upload PDF"
                     value={form.syllabus_pdf_url}
-                    onChange={(e) => setForm((p) => ({ ...p, syllabus_pdf_url: e.target.value }))}
+                    onChange={(e) =>
+                      setForm((p) => ({
+                        ...p,
+                        syllabus_pdf_url: e.target.value,
+                        syllabus_pdf_name: extractFileNameFromUrl(e.target.value),
+                      }))
+                    }
                     className="mb-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-slate-900"
                   />
                   <div className="flex flex-wrap items-center gap-2">
@@ -569,17 +642,18 @@ export default function AdminCoursesTab({
                       ) : (
                         <Upload className="h-3.5 w-3.5" />
                       )}
-                      <span>{uploadingPdf ? 'Uploading...' : 'Upload PDF'}</span>
+                      <span>{uploadingPdf ? 'Uploading PDF...' : 'Upload PDF'}</span>
                       <input
+                        ref={pdfInputRef}
                         type="file"
-                        accept="application/pdf"
+                        accept="application/pdf,.pdf"
                         onChange={onSyllabusPdfChange}
                         className="hidden"
                       />
                     </label>
-                    {form.slug && (
+                    {(form.syllabus_pdf_url || form.slug) && (
                       <a
-                        href={`/catalog/${form.slug}`}
+                        href={form.syllabus_pdf_url || `/catalog/${form.slug}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:underline"
@@ -589,6 +663,22 @@ export default function AdminCoursesTab({
                       </a>
                     )}
                   </div>
+                  {(form.syllabus_pdf_name || form.syllabus_pdf_url) && (
+                    <div className="mt-2 flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[11px] text-emerald-900">
+                      <span className="truncate font-semibold">
+                        Attached: {form.syllabus_pdf_name || extractFileNameFromUrl(form.syllabus_pdf_url)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setForm((p) => ({ ...p, syllabus_pdf_url: '', syllabus_pdf_name: '' }))
+                        }
+                        className="ml-2 font-bold text-rose-600 hover:underline"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -639,7 +729,7 @@ export default function AdminCoursesTab({
                   </button>
                   <button
                     type="submit"
-                    disabled={saving}
+                    disabled={saving || uploadingPdf || uploadingImage}
                     className="rounded-xl bg-blue-600 px-6 py-2.5 font-extrabold text-white hover:bg-blue-700 disabled:opacity-50"
                   >
                     {saving ? 'Saving...' : form.id ? 'Save Course Changes' : 'Create Course'}

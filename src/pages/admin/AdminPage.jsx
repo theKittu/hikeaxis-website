@@ -218,7 +218,6 @@ export default function AdminPage() {
     fetchAllData();
   }, [fetchAllData]);
 
-  // Global search jump handler
   const handleGlobalSearchKeyDown = (e) => {
     if (e.key === 'Enter' && globalSearch.trim()) {
       const q = globalSearch.trim().toLowerCase();
@@ -235,7 +234,6 @@ export default function AdminPage() {
     }
   };
 
-  // Derived roles & lookups
   const usersWithRoles = useMemo(() => {
     const roleMap = {};
     userRolesList.forEach((r) => {
@@ -313,7 +311,6 @@ export default function AdminPage() {
     });
   }, [studentsList, enrollments, batchEnrollments, batchMap, courseMap]);
 
-  // Mutations
   const handleRoleChange = async (targetUserId, newRole) => {
     if (!supabase) return;
     try {
@@ -409,7 +406,6 @@ export default function AdminPage() {
     }
   };
 
-  // Calendar events
   const calendarEventsByDate = useMemo(() => {
     const map = {};
     const addEvt = (dateStr, evt) => {
@@ -488,7 +484,6 @@ export default function AdminPage() {
     return cells;
   }, [calMonth]);
 
-  // Filtered & sorted lists
   const filteredCourses = useMemo(() => {
     return courses.filter((c) => {
       const q = (courseSearch || globalSearch).toLowerCase();
@@ -875,150 +870,151 @@ export default function AdminPage() {
 
           {/* Main Workspace Body */}
           <main className="ha-portal-main flex-1 p-4 sm:p-6">
-            {/* Clickable Top Summary Cards */}
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <button
-                type="button"
-                onClick={() => setActiveTab('users')}
-                className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-white p-5 text-left shadow-xs transition hover:border-[#2875C7] hover:shadow-md"
-              >
-                <div>
-                  <p className="text-xs font-semibold text-[#667085]">Total Users</p>
-                  <p className="mt-1 text-2xl font-extrabold text-[#172B45]">{usersWithRoles.length}</p>
-                  <p className="mt-1 text-[11px] font-medium text-[#2875C7]">
-                    {adminsList.length} Admin • {trainersList.length} Trainers →
-                  </p>
-                </div>
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#173B66]/10 text-[#173B66]">
-                  <Users className="h-5 w-5" />
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab('students')}
-                className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-white p-5 text-left shadow-xs transition hover:border-[#16A36A] hover:shadow-md"
-              >
-                <div>
-                  <p className="text-xs font-semibold text-[#667085]">Students & Enrollments</p>
-                  <p className="mt-1 text-2xl font-extrabold text-[#172B45]">{studentsList.length}</p>
-                  <p className="mt-1 text-[11px] font-bold text-[#16A36A]">
-                    {enrollments.length} Active Enrollments →
-                  </p>
-                </div>
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#16A36A]/10 text-[#16A36A]">
-                  <GraduationCap className="h-5 w-5" />
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab('courses')}
-                className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-white p-5 text-left shadow-xs transition hover:border-[#2875C7] hover:shadow-md"
-              >
-                <div>
-                  <p className="text-xs font-semibold text-[#667085]">Published Courses</p>
-                  <p className="mt-1 text-2xl font-extrabold text-[#172B45]">{courses.length}</p>
-                  <p className="mt-1 text-[11px] font-medium text-[#667085]">
-                    {batches.length} Active Batches →
-                  </p>
-                </div>
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#2875C7]/10 text-[#2875C7]">
-                  <BookOpen className="h-5 w-5" />
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab('calendar')}
-                className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-white p-5 text-left shadow-xs transition hover:border-[#F59E0B] hover:shadow-md"
-              >
-                <div>
-                  <p className="text-xs font-semibold text-[#667085]">Demo & Trial Bookings</p>
-                  <p className="mt-1 text-2xl font-extrabold text-[#172B45]">{demoBookings.length}</p>
-                  <p className="mt-1 text-[11px] font-bold text-[#F59E0B]">
-                    Open Live Calendar →
-                  </p>
-                </div>
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F59E0B]/15 text-[#D97706]">
-                  <Sparkles className="h-5 w-5" />
-                </div>
-              </button>
-            </div>
-
-            {/* MODULE: DASHBOARD OVERVIEW */}
+            {/* MODULE: DASHBOARD OVERVIEW (ONLY TAB WITH TOP KPI CARDS) */}
             {activeTab === 'overview' && (
-              <div className="mt-6 grid gap-6 lg:grid-cols-2">
-                <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-extrabold text-[#172B45]">Recent Student Enrollments</h2>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('students')}
-                      className="text-xs font-bold text-[#2875C7] hover:underline"
-                    >
-                      Manage Students
-                    </button>
-                  </div>
-                  <div className="mt-4 divide-y divide-[#E2E8F0]">
-                    {enrollments.slice(0, 5).map((enr) => {
-                      const st = userMap[enr.student_id] || userMap[enr.user_id];
-                      const crs = courseMap[enr.course_id];
-                      return (
-                        <div key={enr.id} className="flex items-center justify-between py-3 text-xs">
-                          <div>
-                            <p className="font-bold text-[#172B45]">
-                              {st?.full_name || enr.full_name || enr.email || 'Student'}
-                            </p>
-                            <p className="text-[#667085]">{crs?.title || 'Course Enrollment'}</p>
-                          </div>
-                          <span className="rounded-full bg-[#16A36A]/10 px-2.5 py-1 text-[11px] font-bold text-[#16A36A]">
-                            {TRAINING_MODE_SHORT_LABELS[enr.training_mode] || enr.status || 'Active'}
-                          </span>
-                        </div>
-                      );
-                    })}
-                    {enrollments.length === 0 && (
-                      <p className="py-6 text-center text-xs text-[#667085]">No enrollments yet.</p>
-                    )}
-                  </div>
+              <div className="space-y-6">
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('users')}
+                    className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-white p-5 text-left shadow-xs transition hover:border-[#2875C7] hover:shadow-md"
+                  >
+                    <div>
+                      <p className="text-xs font-semibold text-[#667085]">Total Users</p>
+                      <p className="mt-1 text-2xl font-extrabold text-[#172B45]">{usersWithRoles.length}</p>
+                      <p className="mt-1 text-[11px] font-medium text-[#2875C7]">
+                        {adminsList.length} Admin • {trainersList.length} Trainers →
+                      </p>
+                    </div>
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#173B66]/10 text-[#173B66]">
+                      <Users className="h-5 w-5" />
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('students')}
+                    className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-white p-5 text-left shadow-xs transition hover:border-[#16A36A] hover:shadow-md"
+                  >
+                    <div>
+                      <p className="text-xs font-semibold text-[#667085]">Students & Enrollments</p>
+                      <p className="mt-1 text-2xl font-extrabold text-[#172B45]">{studentsList.length}</p>
+                      <p className="mt-1 text-[11px] font-bold text-[#16A36A]">
+                        {enrollments.length} Active Enrollments →
+                      </p>
+                    </div>
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#16A36A]/10 text-[#16A36A]">
+                      <GraduationCap className="h-5 w-5" />
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('courses')}
+                    className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-white p-5 text-left shadow-xs transition hover:border-[#2875C7] hover:shadow-md"
+                  >
+                    <div>
+                      <p className="text-xs font-semibold text-[#667085]">Published Courses</p>
+                      <p className="mt-1 text-2xl font-extrabold text-[#172B45]">{courses.length}</p>
+                      <p className="mt-1 text-[11px] font-medium text-[#667085]">
+                        {batches.length} Active Batches →
+                      </p>
+                    </div>
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#2875C7]/10 text-[#2875C7]">
+                      <BookOpen className="h-5 w-5" />
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('calendar')}
+                    className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-white p-5 text-left shadow-xs transition hover:border-[#F59E0B] hover:shadow-md"
+                  >
+                    <div>
+                      <p className="text-xs font-semibold text-[#667085]">Demo & Trial Bookings</p>
+                      <p className="mt-1 text-2xl font-extrabold text-[#172B45]">{demoBookings.length}</p>
+                      <p className="mt-1 text-[11px] font-bold text-[#F59E0B]">
+                        Open Live Calendar →
+                      </p>
+                    </div>
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F59E0B]/15 text-[#D97706]">
+                      <Sparkles className="h-5 w-5" />
+                    </div>
+                  </button>
                 </div>
 
-                <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-extrabold text-[#172B45]">Scheduled Batches</h2>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('calendar')}
-                      className="text-xs font-bold text-[#2875C7] hover:underline"
-                    >
-                      View Calendar
-                    </button>
-                  </div>
-                  <div className="mt-4 divide-y divide-[#E2E8F0]">
-                    {batches.slice(0, 5).map((b) => {
-                      const crs = courseMap[b.course_id];
-                      const tr = userMap[b.trainer_id];
-                      return (
-                        <div key={b.id} className="flex items-center justify-between py-3 text-xs">
-                          <div>
-                            <p className="font-bold text-[#172B45]">
-                              {b.batch_code || 'Batch'} • {crs?.title || 'Course'}
-                            </p>
-                            <p className="text-[#667085]">
-                              {b.schedule_days || 'Flexible'} • {b.time_slot || 'TBD'} •{' '}
-                              {tr?.full_name || 'Unassigned'}
-                            </p>
+                <div className="grid gap-6 lg:grid-cols-2">
+                  <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-sm font-extrabold text-[#172B45]">Recent Student Enrollments</h2>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('students')}
+                        className="text-xs font-bold text-[#2875C7] hover:underline"
+                      >
+                        Manage Students
+                      </button>
+                    </div>
+                    <div className="mt-4 divide-y divide-[#E2E8F0]">
+                      {enrollments.slice(0, 5).map((enr) => {
+                        const st = userMap[enr.student_id] || userMap[enr.user_id];
+                        const crs = courseMap[enr.course_id];
+                        return (
+                          <div key={enr.id} className="flex items-center justify-between py-3 text-xs">
+                            <div>
+                              <p className="font-bold text-[#172B45]">
+                                {st?.full_name || enr.full_name || enr.email || 'Student'}
+                              </p>
+                              <p className="text-[#667085]">{crs?.title || 'Course Enrollment'}</p>
+                            </div>
+                            <span className="rounded-full bg-[#16A36A]/10 px-2.5 py-1 text-[11px] font-bold text-[#16A36A]">
+                              {TRAINING_MODE_SHORT_LABELS[enr.training_mode] || enr.status || 'Active'}
+                            </span>
                           </div>
-                          <span className="rounded-full bg-[#173B66]/10 px-2.5 py-1 text-[11px] font-bold text-[#173B66]">
-                            {b.start_date || 'Upcoming'}
-                          </span>
-                        </div>
-                      );
-                    })}
-                    {batches.length === 0 && (
-                      <p className="py-6 text-center text-xs text-[#667085]">No batches scheduled yet.</p>
-                    )}
+                        );
+                      })}
+                      {enrollments.length === 0 && (
+                        <p className="py-6 text-center text-xs text-[#667085]">No enrollments yet.</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-sm font-extrabold text-[#172B45]">Scheduled Batches</h2>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('calendar')}
+                        className="text-xs font-bold text-[#2875C7] hover:underline"
+                      >
+                        View Calendar
+                      </button>
+                    </div>
+                    <div className="mt-4 divide-y divide-[#E2E8F0]">
+                      {batches.slice(0, 5).map((b) => {
+                        const crs = courseMap[b.course_id];
+                        const tr = userMap[b.trainer_id];
+                        return (
+                          <div key={b.id} className="flex items-center justify-between py-3 text-xs">
+                            <div>
+                              <p className="font-bold text-[#172B45]">
+                                {b.batch_code || 'Batch'} • {crs?.title || 'Course'}
+                              </p>
+                              <p className="text-[#667085]">
+                                {b.schedule_days || 'Flexible'} • {b.time_slot || 'TBD'} •{' '}
+                                {tr?.full_name || 'Unassigned'}
+                              </p>
+                            </div>
+                            <span className="rounded-full bg-[#173B66]/10 px-2.5 py-1 text-[11px] font-bold text-[#173B66]">
+                              {b.start_date || 'Upcoming'}
+                            </span>
+                          </div>
+                        );
+                      })}
+                      {batches.length === 0 && (
+                        <p className="py-6 text-center text-xs text-[#667085]">No batches scheduled yet.</p>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1026,7 +1022,7 @@ export default function AdminPage() {
 
             {/* MODULE: COURSE MANAGEMENT */}
             {activeTab === 'courses' && (
-              <div className="mt-6 space-y-5">
+              <div className="space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
                   <div className="relative flex-1 min-w-[220px]">
                     <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#667085]" />
@@ -1073,7 +1069,7 @@ export default function AdminPage() {
                         Cancel / Back
                       </button>
                     </div>
-                    <AdminCoursesTab onRefresh={fetchAllData} />
+                    <AdminCoursesTab courses={courses} onRefresh={fetchAllData} />
                   </div>
                 )}
 
@@ -1142,7 +1138,7 @@ export default function AdminPage() {
 
             {/* MODULE: STUDENT MANAGEMENT */}
             {activeTab === 'students' && (
-              <div className="mt-6 rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
+              <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="relative flex-1 min-w-[220px]">
                     <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#667085]" />
@@ -1327,7 +1323,7 @@ export default function AdminPage() {
 
             {/* MODULE: TRAINERS & COURSE ROSTERS */}
             {activeTab === 'trainers' && (
-              <div className="mt-6 space-y-6">
+              <div className="space-y-6">
                 <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
@@ -1407,7 +1403,6 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                {/* Each Course Separately */}
                 <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
@@ -1511,7 +1506,7 @@ export default function AdminPage() {
 
             {/* MODULE: MANAGE USERS */}
             {activeTab === 'users' && (
-              <div className="mt-6 rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
+              <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="relative flex-1 min-w-[220px]">
                     <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#667085]" />
@@ -1648,9 +1643,9 @@ export default function AdminPage() {
               </div>
             )}
 
-            {/* MODULE: ENQUIRIES & DEMO BOOKINGS */}
+            {/* MODULE: ENQUIRIES & DEMO BOOKINGS / BATCHES & TRIALS */}
             {(activeTab === 'enquiries' || activeTab === 'batches') && (
-              <div className="mt-6 grid gap-6 lg:grid-cols-2">
+              <div className="grid gap-6 lg:grid-cols-2">
                 <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
                   <h2 className="text-sm font-extrabold text-[#172B45]">
                     Free Demo & Trial Bookings ({demoBookings.length})
@@ -1696,7 +1691,7 @@ export default function AdminPage() {
 
             {/* MODULE: INTERACTIVE CALENDAR */}
             {activeTab === 'calendar' && (
-              <div className="mt-6 grid gap-6 lg:grid-cols-12">
+              <div className="grid gap-6 lg:grid-cols-12">
                 <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs lg:col-span-8">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
@@ -1939,7 +1934,7 @@ export default function AdminPage() {
 
             {/* MODULE: REPORTS & ANALYTICS */}
             {activeTab === 'reports' && (
-              <div className="mt-6 grid gap-6 lg:grid-cols-2">
+              <div className="grid gap-6 lg:grid-cols-2">
                 <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
                   <div className="flex items-center justify-between">
                     <h2 className="text-sm font-extrabold text-[#172B45]">Course Enrollment Distribution</h2>
@@ -2005,7 +2000,7 @@ export default function AdminPage() {
 
             {/* MODULE: SETTINGS */}
             {activeTab === 'settings' && (
-              <div className="mt-6 max-w-2xl rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs space-y-4">
+              <div className="max-w-2xl rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs space-y-4">
                 <h2 className="text-sm font-extrabold text-[#172B45]">HikeAxis Portal Preferences</h2>
                 <div>
                   <label className="block text-xs font-semibold text-[#667085]">Organization Name</label>
