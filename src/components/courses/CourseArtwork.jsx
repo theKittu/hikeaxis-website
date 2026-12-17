@@ -2,34 +2,20 @@ import { useState } from 'react';
 import { TechIcon } from '../common/TechIcon';
 
 const COURSE_PHOTOS = {
-  'it-project-management-professional':
-    'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80',
-  'jira-and-confluence':
-    'https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=800&q=80',
-  'frontend-development':
-    'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80',
-  'backend-development':
-    'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80',
-  'java-programming':
-    'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80',
-  'data-structures-and-algorithms':
-    'https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=800&q=80',
-  'java-plus-dsa':
-    'https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=800&q=80',
-  'aws-and-devops':
-    'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80',
-  'sql-and-database-management':
-    'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=800&q=80',
-  'data-analytics-excel-sql-power-bi':
-    'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80',
-  'advanced-excel-and-power-bi':
-    'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
-  'ai-tools-and-automation':
-    'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=800&q=80',
-  'ai-and-generative-ai-fundamentals':
-    'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=800&q=80',
-  'git-and-github':
-    'https://images.unsplash.com/photo-1556075798-4825dfaaf498?auto=format&fit=crop&w=800&q=80',
+  'it-project-management-professional': '/courses/it-project-management-professional.webp',
+  'jira-and-confluence': '/courses/jira-and-confluence.webp',
+  'frontend-development': '/courses/frontend-development.webp',
+  'backend-development': '/courses/backend-development.webp',
+  'java-programming': '/courses/java-programming.webp',
+  'data-structures-and-algorithms': '/courses/data-structures-and-algorithms.webp',
+  'java-plus-dsa': '/courses/java-plus-dsa.webp',
+  'aws-and-devops': '/courses/aws-and-devops.webp',
+  'sql-and-database-management': '/courses/sql-and-database-management.webp',
+  'data-analytics-excel-sql-power-bi': '/courses/data-analytics-excel-sql-power-bi.webp',
+  'advanced-excel-and-power-bi': '/courses/advanced-excel-and-power-bi.webp',
+  'ai-tools-and-automation': '/courses/ai-tools-and-automation.webp',
+  'ai-and-generative-ai-fundamentals': '/courses/ai-and-generative-ai-fundamentals.webp',
+  'git-and-github': '/courses/git-and-github.webp',
 };
 
 const FALLBACK_POOL = Object.values(COURSE_PHOTOS);
@@ -38,7 +24,7 @@ function detectTheme(course) {
   const slug = (course?.slug || '').toLowerCase();
   const hay = `${slug} ${course?.title || ''} ${course?.category?.name || ''}`.toLowerCase();
 
-  let photo = COURSE_PHOTOS[slug];
+  let photo = COURSE_PHOTOS[slug] || (slug ? `/courses/${slug}.webp` : '');
   if (!photo) {
     let hash = 0;
     for (let i = 0; i < hay.length; i += 1) {
