@@ -1,11 +1,9 @@
 import HeroSection from '../components/home/HeroSection';
-import BatchesShowcase from '../components/home/BatchesShowcase';
 import PopularCoursesSection from '../components/home/PopularCoursesSection';
 import TrainingModesSection from '../components/home/TrainingModesSection';
 import WhyChooseSection from '../components/home/WhyChooseSection';
 import TrainingApproachSection from '../components/home/TrainingApproachSection';
 import ProjectsAssignmentsSection from '../components/home/ProjectsAssignmentsSection';
-import TestimonialsSection from '../components/home/TestimonialsSection';
 import FaqSection from '../components/home/FaqSection';
 import ContactEnquirySection from '../components/home/ContactEnquirySection';
 import { ErrorBanner } from '../components/common/StateViews';
@@ -23,12 +21,6 @@ export default function HomePage({ homepageState, onOpenDemoModal }) {
       )}
 
       <HeroSection section={sectionsMap.hero} onOpenDemoModal={onOpenDemoModal} />
-
-      <BatchesShowcase
-        batches={data.batches || []}
-        loading={loading}
-        onOpenDemoModal={onOpenDemoModal}
-      />
 
       <PopularCoursesSection
         courses={data.popularCourses || []}
@@ -50,8 +42,6 @@ export default function HomePage({ homepageState, onOpenDemoModal }) {
         section={sectionsMap.projects_assignments}
         onOpenDemoModal={onOpenDemoModal}
       />
-
-      <TestimonialsSection testimonials={data.testimonials || []} loading={loading} />
 
       <FaqSection faqs={data.faqs || []} loading={loading} />
 

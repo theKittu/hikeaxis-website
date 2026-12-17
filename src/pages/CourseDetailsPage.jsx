@@ -32,10 +32,12 @@ import Button from '../components/common/Button';
 import CourseCard from '../components/courses/CourseCard';
 import CourseArtwork from '../components/courses/CourseArtwork';
 import PublicPdfModal from '../components/courses/PublicPdfModal';
+import CertificatePreview from '../components/courses/CertificatePreview';
 import { TechBadge } from '../components/common/TechIcon';
 import { EmptyState, ErrorBanner } from '../components/common/StateViews';
 
 const MODE_ORDER = ['group_5_10', 'group_2_4', 'one_to_one'];
+const HIDDEN_BATCH_STATUSES = ['upcoming', 'ongoing'];
 
 function toArray(val) {
   if (Array.isArray(val)) return val;
@@ -160,11 +162,11 @@ export default function CourseDetailsPage({ onOpenDemoModal }) {
       if (sortedModules.length > 0) {
         setOpenModuleId(sortedModules[0].id);
       }
-      const visibleBatches = (batchRes.data || []).filter(
-        (b) =>
-          b.is_published !== false &&
-          (!b.status || ['upcoming', 'ongoing', 'active'].includes(String(b.status).toLowerCase()))
-      );
+
+      const visibleBatches = (batchRes.data || []).filter((b) => {
+        const status = String(b.status || '').toLowerCase();
+        return b.is_published !== false && !HIDDEN_BATCH_STATUSES.includes(status);
+      });
       setBatches(visibleBatches);
       setFaqs(faqRes.data || []);
       setPublicPdf((docRes.data || [])[0] || null);
@@ -545,68 +547,7 @@ export default function CourseDetailsPage({ onOpenDemoModal }) {
                 </div>
               )}
 
-              <div>
-                <h2 className="text-xl font-bold text-brand-navy">Upcoming Batches</h2>
-                {batches.length > 0 ? (
-                  <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200">
-                    <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                      <thead className="bg-brand-surface text-xs font-semibold uppercase text-brand-navy">
-                        <tr>
-                          <th className="px-4 py-3">Batch</th>
-                          <th className="px-4 py-3">Mode</th>
-                          <th className="px-4 py-3">Start Date</th>
-                          <th className="px-4 py-3">Schedule</th>
-                          <th className="px-4 py-3">Seats</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-200 bg-white">
-                        {batches.map((b) => {
-                          const capacity = Number(b.capacity ?? b.max_seats ?? 0);
-                          const enrolled = Number(b.enrolled_count ?? 0);
-                          const seatsLeft = capacity > 0 ? Math.max(0, capacity - enrolled) : null;
-                          const isChosen = String(selectedBatchId) === String(b.id);
-                          const scheduleLabel =
-                            b.schedule_text ||
-                            [b.days_of_week, b.time_slot_ist].filter(Boolean).join(' • ') ||
-                            'Scheduled';
-
-                          return (
-                            <tr
-                              key={b.id}
-                              onClick={() => setSelectedBatchId(isChosen ? '' : String(b.id))}
-                              className={`cursor-pointer transition-colors ${
-                                isChosen ? 'bg-brand-light/70' : 'hover:bg-slate-50'
-                              }`}
-                            >
-                              <td className="px-4 py-3 font-semibold text-brand-navy">
-                                {b.batch_name || b.batch_code}
-                              </td>
-                              <td className="px-4 py-3 text-brand-muted">
-                                {TRAINING_MODE_SHORT_LABELS[b.training_mode] ||
-                                  b.training_mode ||
-                                  'Group'}
-                              </td>
-                              <td className="px-4 py-3 text-brand-navy">{b.start_date}</td>
-                              <td className="px-4 py-3 text-brand-muted">{scheduleLabel}</td>
-                              <td className="px-4 py-3 font-medium text-brand-primary">
-                                {seatsLeft === null
-                                  ? 'Open'
-                                  : seatsLeft > 0
-                                  ? `${seatsLeft} available`
-                                  : 'Full'}
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <p className="mt-2 text-sm text-brand-muted">
-                    Flexible One-to-One starts anytime, and new Group batch dates can be requested via Book Free Demo.
-                  </p>
-                )}
-              </div>
+              <CertificatePreview courseTitle={course.title} />
 
               {faqs.length > 0 && (
                 <div>
