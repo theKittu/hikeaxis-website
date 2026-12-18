@@ -1,0 +1,35 @@
+# HikeAxis
+> Live, practical online technical coaching in India for students, career switchers, and working professionals.
+
+## Training Modes
+- **One-to-One Training:** Personalized live 1:1 sessions tailored to your pace and schedule.
+- **Small Group (3–4 Students):** Interactive live coaching with peer collaboration and instructor feedback.
+- **Group Cohort (5–8 Students):** Structured live batches focused on hands-on projects and real-world workflows.
+
+## Courses Offered
+- [IT Project Management – Professional](https://hikeaxis.com/courses/it-project-management-professional): End-to-end delivery, Agile/Scrum, risk registers, stakeholder management, and PMP-aligned workflows.
+- [Jira & Confluence](https://hikeaxis.com/courses/jira-and-confluence): Practical Agile boards, sprints, JQL, workflows, and team documentation.
+- [Frontend Development](https://hikeaxis.com/courses/frontend-development): Modern responsive web development using HTML, CSS, JavaScript, and React.
+- [Backend Development](https://hikeaxis.com/courses/backend-development): Server-side development, APIs, authentication, and databases.
+- [Java Programming](https://hikeaxis.com/courses/java-programming): Core Java, OOP principles, and practical application building.
+- [Data Structures & Algorithms](https://hikeaxis.com/courses/data-structures-and-algorithms): Problem-solving, complexity analysis, and interview preparation.
+- [Java + DSA](https://hikeaxis.com/courses/java-plus-dsa): Combined Java programming and Data Structures & Algorithms track.
+- [AWS & DevOps](https://hikeaxis.com/courses/aws-and-devops): Cloud architecture fundamentals, CI/CD, deployment, and DevOps practices.
+- [SQL & Database Management](https://hikeaxis.com/courses/sql-and-database-management): Relational modeling, complex queries, indexing, and database administration.
+- [Data Analytics – Excel, SQL & Power BI](https://hikeaxis.com/courses/data-analytics-excel-sql-power-bi): End-to-end data cleaning, analysis, querying, and dashboard reporting.
+- [Advanced Excel & Power BI](https://hikeaxis.com/courses/advanced-excel-and-power-bi): Formulas, pivot tables, Power Query, DAX, and interactive business dashboards.
+- [AI Tools & Automation](https://hikeaxis.com/courses/ai-tools-and-automation): Practical AI productivity workflows and process automation.
+- [AI & Generative AI Fundamentals](https://hikeaxis.com/courses/ai-and-generative-ai-fundamentals): Core concepts of AI, LLMs, prompting, and real-world applications.
+- [Git & GitHub](https://hikeaxis.com/courses/git-and-github): Version control, branching, pull requests, and collaborative software workflows.
+
+## Key Pages
+- [Home](https://hikeaxis.com/)
+- [About Us](https://hikeaxis.com/about)
+- [All Courses](https://hikeaxis.com/courses)
+- [Pricing & Training Modes](https://hikeaxis.com/pricing)
+- [Contact & Course Enquiry](https://hikeaxis.com/contact)
+
+## Contact
+- Website: https://hikeaxis.com
+- Email: hikeaxis@gmail.com
+- Founder & Lead Instructor: Kavita Raikwar
