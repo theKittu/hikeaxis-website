@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -23,6 +23,14 @@ const enquirySchema = z.object({
 
 export default function ContactEnquirySection({ courses = [], settings = null }) {
   const [submitState, setSubmitState] = useState({ status: 'idle', message: '' });
+
+  useEffect(() => {
+    if (submitState.status !== 'success') return;
+    const timer = setTimeout(() => {
+      setSubmitState({ status: 'idle', message: '' });
+    }, 5000); // 5000 ms = 5 seconds
+    return () => clearTimeout(timer);
+  }, [submitState.status]);
 
   const {
     register,
