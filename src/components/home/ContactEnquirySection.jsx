@@ -54,6 +54,8 @@ export default function ContactEnquirySection({ courses = [], settings = null })
     setSubmitState({ status: 'idle', message: '' });
 
     const selectedCourse = courses.find((c) => c.id === values.course_id);
+    const courseLabel = selectedCourse?.title || values.course_interest_text || null;
+
     const { error } = await supabase.from('enquiries').insert([
       {
         enquiry_type: 'contact',
@@ -61,7 +63,7 @@ export default function ContactEnquirySection({ courses = [], settings = null })
         email: values.email,
         phone: values.phone,
         course_id: values.course_id || null,
-        course_interest_text: selectedCourse?.title || values.course_interest_text || null,
+        course_interest_text: courseLabel,
         training_preference: values.training_preference,
         message: values.message,
         status: 'new',
@@ -76,10 +78,27 @@ export default function ContactEnquirySection({ courses = [], settings = null })
       return;
     }
 
+    const { error: emailErr } = await supabase.functions.invoke('send-form-email', {
+      body: {
+        name: values.full_name,
+        email: values.email,
+        phone: values.phone,
+        course: courseLabel,
+        trainingPreference: values.training_preference,
+        message: values.message,
+      },
+    });
+
+    if (emailErr) {
+      console.error('Email notification failed:', emailErr);
+    }
+
     reset();
     setSubmitState({
       status: 'success',
-      message: 'Thank you for reaching out. Your enquiry has been recorded and our team will contact you shortly.',
+      message: emailErr
+        ? 'Thank you for reaching out. Your enquiry has been recorded, though email confirmation could not be sent automatically.'
+        : 'Thank you for reaching out. Your enquiry has been recorded and a confirmation email has been sent.',
     });
   };
 
@@ -216,8 +235,8 @@ export default function ContactEnquirySection({ courses = [], settings = null })
                     >
                       <option value="undecided">Not decided yet</option>
                       <option value="one_to_one">One-to-One Training</option>
-                      <option value="group_2_4">Group Training (3â€“4 Students)</option>
-                      <option value="group_5_10">Group Training (5â€“8 Students)</option>
+                      <option value="group_2_4">Group Training (3-4 Students)</option>
+                      <option value="group_5_10">Group Training (5-8 Students)</option>
                     </select>
                   </div>
                 </div>

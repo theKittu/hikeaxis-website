@@ -18,7 +18,7 @@ const DEFAULT_REASONS = [
     icon: Users,
     title: 'Small Batches & 1-on-1 Options',
     description:
-      'Choose personalized One-to-One coaching or small group cohorts (3â€“4 or 5â€“8 students) for active trainer interaction.',
+      'Choose personalized One-to-One coaching or small group cohorts (3-4 or 5-8 students) for active trainer interaction.',
   },
   {
     icon: BookOpenCheck,

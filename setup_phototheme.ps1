@@ -459,14 +459,14 @@ const TIER_TABS = [
     key: 'group_5_8',
     label: 'Group (5-8)',
     badge: 'Most Affordable Cohort',
-    title: 'Small Group Cohort (5 to 8 Learners)',
+    title: 'Small Group Cohort (5 to 10 Learners)',
     photo:
       'https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=900&q=80',
     feeRange: `${formatINR(1999)} - ${formatINR(8999)}`,
     description:
       'Structured weekly live classes with peer collaboration, hands-on sprint exercises, and full LMS access.',
     highlights: [
-      'Capped at 5-8 students so everyone participates actively',
+      'Capped at 5-10 students so everyone participates actively',
       'Fixed weekend or weekday batch calendar for discipline',
       'Assignments, quizzes, study PDFs & completion certificate',
     ],

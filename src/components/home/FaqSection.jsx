@@ -8,7 +8,7 @@ const DEFAULT_GENERAL_FAQS = [
     id: 'default-1',
     question: 'What training modes does HikeAxis offer?',
     answer:
-      'HikeAxis offers One-to-One Online Training as well as small Group Training batches (3â€“4 students and 5â€“8 students). Each course details page lists its available modes and corresponding pricing.',
+      'HikeAxis offers One-to-One Online Training as well as small Group Training batches (3-4 students and 5-8 students). Each course details page lists its available modes and corresponding pricing.',
   },
   {
     id: 'default-2',
